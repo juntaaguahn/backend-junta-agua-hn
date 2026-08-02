@@ -9,11 +9,15 @@ import {
 } from "../config/auth.js";
 
 // Cookies HttpOnly: el token nunca se expone a JS (mitiga XSS).
-// Secure solo en producción (HTTPS); SameSite=Lax evita envío cross-site.
+// Secure solo en producción (HTTPS).
+// SameSite=None en producción porque frontend (workers.dev) y backend
+// (onrender.com) son sitios distintos (cross-site): con SameSite=Lax el
+// navegador NO enviaría la cookie en las peticiones fetch/XHR autenticadas.
+const isProd = process.env.NODE_ENV === "production";
 const COOKIE_OPTS = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
+  secure: isProd,
+  sameSite: isProd ? "none" : "lax",
   path: "/",
 };
 
